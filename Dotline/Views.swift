@@ -180,37 +180,58 @@ struct LineBar: View {
     @ObservedObject var game: Game
 
     var body: some View {
-        HStack(spacing: 10) {
-            DotText("LINE \(game.cur + 1)", dot: 2, color: .white.opacity(0.8))
-            if game.cur > 0 {
-                DotText("X" + fmt(Game.lineValueMult(game.cur)), dot: 2, color: .white.opacity(0.35))
-            }
-            if game.d.lines[game.cur].lanes > 1 {
-                DotText("\(game.d.lines[game.cur].lanes) LANES", dot: 2, color: .white.opacity(0.35))
-            }
-            Spacer()
-            HStack(spacing: 8) {
-                ForEach(0..<Game.maxLines, id: \.self) { k in
-                    if k < game.d.lines.count {
-                        Button {
-                            game.selectLine(k)
-                        } label: {
+        GeometryReader { geo in
+            let lineLabel = "LINE\(game.cur + 1)"
+            let multLabel = game.cur > 0 ? "X" + fmt(Game.lineValueMult(game.cur)) : ""
+            let lanes = game.d.lines[game.cur].lanes
+            let lanesLabel = lanes > 1 ? "\(lanes)LANES" : ""
+            let pieces = [lineLabel, multLabel, lanesLabel].filter { !$0.isEmpty }
+            let chars = pieces.reduce(0) { $0 + $1.count }
+            let selectorWidth = CGFloat(Game.maxLines) * 20 + CGFloat(Game.maxLines - 1) * 8
+            let gap: CGFloat = 5
+            let available = max(geo.size.width - selectorWidth - 14, 40)
+            // DotFont width is (chars * 6 - 1) * dot per piece. Shrink the
+            // dot size only when the labels would otherwise overflow and
+            // widen the whole page (which pushes the layout to the right).
+            let dotUnits = CGFloat(max(chars * 6 - pieces.count, 1))
+            let gaps = CGFloat(max(pieces.count - 1, 0)) * gap
+            let dot = min(2, max(1.15, (available - gaps) / dotUnits))
+            HStack(spacing: 10) {
+                HStack(spacing: gap) {
+                    DotText(lineLabel, dot: dot, color: .white.opacity(0.8))
+                    if !multLabel.isEmpty {
+                        DotText(multLabel, dot: dot, color: .white.opacity(0.35))
+                    }
+                    if !lanesLabel.isEmpty {
+                        DotText(lanesLabel, dot: dot, color: .white.opacity(0.35))
+                    }
+                }
+                Spacer(minLength: 2)
+                HStack(spacing: 8) {
+                    ForEach(0..<Game.maxLines, id: \.self) { k in
+                        if k < game.d.lines.count {
+                            Button {
+                                game.selectLine(k)
+                            } label: {
+                                Circle()
+                                    .fill(k == game.cur ? Color.white : Color.white.opacity(0.3))
+                                    .frame(width: 8, height: 8)
+                                    .padding(6)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        } else {
                             Circle()
-                                .fill(k == game.cur ? Color.white : Color.white.opacity(0.3))
+                                .stroke(Color.white.opacity(0.2), lineWidth: 1)
                                 .frame(width: 8, height: 8)
                                 .padding(6)
-                                .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
-                    } else {
-                        Circle()
-                            .stroke(Color.white.opacity(0.2), lineWidth: 1)
-                            .frame(width: 8, height: 8)
-                            .padding(6)
                     }
                 }
             }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .leading)
         }
+        .frame(height: 20)
     }
 }
 
