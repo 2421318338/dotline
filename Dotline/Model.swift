@@ -492,14 +492,19 @@ struct BeltGeo {
     let size: CGSize
     let rows = 4
     let m: CGFloat = 30
+    // Top row stations draw their multiplier labels above the station;
+    // keep enough headroom so labels stay inside the belt canvas instead
+    // of spilling up and being covered by (or covering) the line bar.
+    let topM: CGFloat = 44
+    let bottomM: CGFloat = 24
 
-    var R: CGFloat { max((size.height - 2 * m) / CGFloat(rows - 1) / 2, 1) }
+    var R: CGFloat { max((size.height - topM - bottomM) / CGFloat(rows - 1) / 2, 1) }
     var xL: CGFloat { m + R }
     var xR: CGFloat { size.width - m - R }
     var S: CGFloat { max(xR - xL, 1) }
     var arc: CGFloat { .pi * R }
     var total: CGFloat { CGFloat(rows) * S + CGFloat(rows - 1) * arc }
-    func y(_ r: Int) -> CGFloat { m + CGFloat(r) * 2 * R }
+    func y(_ r: Int) -> CGFloat { topM + CGFloat(r) * 2 * R }
 
     func point(_ s: Double) -> CGPoint {
         var d = CGFloat(min(max(s, 0), 1)) * total

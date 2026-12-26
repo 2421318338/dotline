@@ -188,7 +188,7 @@ struct LineBar: View {
             let pieces = [lineLabel, multLabel, lanesLabel].filter { !$0.isEmpty }
             let chars = pieces.reduce(0) { $0 + $1.count }
             let selectorWidth = CGFloat(Game.maxLines) * 20 + CGFloat(Game.maxLines - 1) * 8
-            let gap: CGFloat = 5
+            let gap: CGFloat = 8
             let available = max(geo.size.width - selectorWidth - 14, 40)
             // DotFont width is (chars * 6 - 1) * dot per piece. Shrink the
             // dot size only when the labels would otherwise overflow and

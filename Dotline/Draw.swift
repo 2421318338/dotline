@@ -87,7 +87,7 @@ extension Game {
                 let label = stationLabel(k, i)
                 let dot: CGFloat = 1.6
                 let w = DotFont.width(label, dot: dot)
-                ctx.fill(DotFont.path(label, at: CGPoint(x: p.x - w / 2, y: p.y - rad - 7 * dot - 5), dot: dot),
+                ctx.fill(DotFont.path(label, at: CGPoint(x: p.x - w / 2, y: p.y - rad - 7 * dot - 8), dot: dot),
                          with: .color(.white.opacity(0.8)))
             } else if stationVisible(k, i) {
                 ctx.stroke(stationShape(t, rect), with: .color(.white.opacity(0.3)),
