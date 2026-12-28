@@ -288,7 +288,7 @@ struct SaveV1: Decodable {
 // MARK: - Chip shop
 
 enum ShopItem: Int, CaseIterable {
-    case autoShop, autoStations, offlineEff, offlineCap, startCash, golden, stationDiscount, turboPower
+    case autoShop, autoStations, offlineEff, offlineCap, startCash, golden, stationDiscount, turboPower, gemTrade
 
     var title: String {
         switch self {
@@ -300,6 +300,7 @@ enum ShopItem: Int, CaseIterable {
         case .golden: return "红点"
         case .stationDiscount: return "站点折扣"
         case .turboPower: return "涡轮+"
+        case .gemTrade: return "芯片换宝石"
         }
     }
 
@@ -312,6 +313,7 @@ enum ShopItem: Int, CaseIterable {
         case .golden: return 10
         case .stationDiscount: return 5
         case .turboPower: return 5
+        case .gemTrade: return 0   // 0 = 无限次
         }
     }
 
@@ -325,13 +327,17 @@ enum ShopItem: Int, CaseIterable {
         case .golden: return 1
         case .stationDiscount: return 3
         case .turboPower: return 2
+        case .gemTrade: return 10
         }
     }
 
-    func cost(level l: Int) -> Int { baseCost * (1 << min(l, 20)) }
+    func cost(level l: Int) -> Int {
+        if self == .gemTrade { return 10 + 5 * l }
+        return baseCost * (1 << min(l, 20))
+    }
 
     func detail(level l: Int) -> String {
-        let maxed = l >= maxLevel
+        let maxed = maxLevel > 0 && l >= maxLevel
         switch self {
         case .autoShop:
             return maxed ? "自动升级传送带、流量和价值" : "将自动升级传送带、流量和价值"
@@ -349,6 +355,8 @@ enum ShopItem: Int, CaseIterable {
             return maxed ? "站点涨价幅度 −\(4 * l)%" : "站点涨价幅度 −\(4 * l)% → −\(4 * l + 4)%"
         case .turboPower:
             return maxed ? "涡轮 ×\(3 + l)，持续 \(30 + 6 * l) 秒" : "涡轮 ×\(3 + l) → ×\(4 + l)，更久"
+        case .gemTrade:
+            return "用多余芯片换 1 颗宝石，每次兑换涨价 5 芯片"
         }
     }
 

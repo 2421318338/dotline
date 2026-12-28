@@ -667,15 +667,22 @@ final class Game: ObservableObject {
     }
 
     func shopCost(_ s: ShopItem) -> Int { s.cost(level: shopLevel(s)) }
-    func canBuyShop(_ s: ShopItem) -> Bool { shopLevel(s) < s.maxLevel && freeChips >= shopCost(s) }
+    func shopMaxed(_ s: ShopItem) -> Bool { s.maxLevel > 0 && shopLevel(s) >= s.maxLevel }
+    func canBuyShop(_ s: ShopItem) -> Bool { !shopMaxed(s) && freeChips >= shopCost(s) }
     var anyShopAffordable: Bool { ShopItem.allCases.contains { canBuyShop($0) } }
 
     func buyShop(_ s: ShopItem) {
         guard canBuyShop(s) else { return }
         d.chipsSpent += shopCost(s)
         d.shop[s.rawValue] += 1
+        if s == .gemTrade {
+            addGems(1)
+            showToast("芯片兑换 · +1 宝石")
+            notify.notificationOccurred(.success)
+        }
         haptic(medium)
         objectWillChange.send()
+        save()
     }
 
     // MARK: Gem shop & themes
