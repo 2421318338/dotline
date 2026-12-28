@@ -356,7 +356,7 @@ enum ShopItem: Int, CaseIterable {
         case .turboPower:
             return maxed ? "涡轮 ×\(3 + l)，持续 \(30 + 6 * l) 秒" : "涡轮 ×\(3 + l) → ×\(4 + l)，更久"
         case .gemTrade:
-            return "用多余芯片换 1 颗宝石，每次兑换涨价 5 芯片"
+            return "用多余芯片换 1 颗宝石，每次涨价 5 芯片；重启后回到 10"
         }
     }
 

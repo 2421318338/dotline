@@ -468,7 +468,7 @@ struct ChipsPanel: View {
                     .font(.mono(11))
                     .foregroundColor(.white.opacity(0.5))
             }
-            Text("重启工厂以获得芯片。本局赚得越多，芯片越多：1B 给 1 枚，1T 给 16 枚，1AA 给 49 枚。每枚芯片永久提供 +10% 收入，即使花掉也仍然有效。每次重启还会额外获得 2 颗宝石。升级全部满级后，多余芯片可在商店底部兑换成宝石。")
+            Text("重启工厂以获得芯片。本局赚得越多，芯片越多：1B 给 1 枚，1T 给 16 枚，1AA 给 49 枚。每枚芯片永久提供 +10% 收入，即使花掉也仍然有效。每次重启还会额外获得 2 颗宝石。升级全部满级后，多余芯片可在商店底部兑换成宝石（兑换次数与价格会在重启后重置）。")
                 .font(.mono(11))
                 .foregroundColor(.white.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)

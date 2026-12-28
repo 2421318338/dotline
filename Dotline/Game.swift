@@ -656,6 +656,8 @@ final class Game: ObservableObject {
         d.lines = gemLevel(.keepLine) > 0 ? [LineState(), LineState()] : [LineState()]
         d.currentLine = 0
         d.resets += 1
+        // 芯片换宝石的兑换次数随重启清零，价格回到 10 枚芯片
+        d.shop[ShopItem.gemTrade.rawValue] = 0
         rt = d.lines.map { _ in LineRuntime() }
         turboUntil = -1
         order = nil
