@@ -1,0 +1,43 @@
+name: build-intel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen binary
+        run: |
+          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o /tmp/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp/xg
+          XG=$(find /tmp/xg -type f -name xcodegen | head -1)
+          chmod +x "$XG"
+          echo "XG=$XG" >> "$GITHUB_ENV"
+          "$XG" --version
+
+      - name: Generate Xcode project
+        run: "\"$XG\" generate"
+
+      - name: Build
+        run: |
+          xcodebuild -project Dotline.xcodeproj -target Dotline \
+            -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CURRENT_PROJECT_VERSION=7 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/Dotline.app Payload/
+          codesign --force --sign - Payload/Dotline.app/Dotline
+          zip -qry Dotline.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dotline-ipa-intel
+          path: Dotline.ipa
